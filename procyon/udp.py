@@ -9,6 +9,7 @@ import logging
 import struct
 
 from . import __version__
+from .identity import APP_NAME
 
 log = logging.getLogger("procyon.udp")
 
@@ -82,7 +83,7 @@ class WsjtxUdp(asyncio.DatagramProtocol):
     """Sends WSJT-X messages to one address (GridTracker listens on
     127.0.0.1:2237 by default) and handles requests that come back."""
 
-    def __init__(self, ident="Procyon", on_reply=None, on_halt=None):
+    def __init__(self, ident=APP_NAME, on_reply=None, on_halt=None):
         self.ident = ident
         self.on_reply = on_reply
         self.on_halt = on_halt
@@ -124,7 +125,7 @@ class WsjtxUdp(asyncio.DatagramProtocol):
     # ------------------------------------------------------------ outgoing
 
     def heartbeat(self):
-        self._send(Writer(HEARTBEAT, self.ident).u32(3).utf8("2.6.1").utf8(f"Procyon {__version__}"))
+        self._send(Writer(HEARTBEAT, self.ident).u32(3).utf8("2.6.1").utf8(f"{APP_NAME} {__version__}"))
 
     def status(self, s: dict):
         w = Writer(STATUS, self.ident)

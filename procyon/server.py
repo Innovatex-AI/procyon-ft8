@@ -24,6 +24,7 @@ from . import AUTHORS, RELEASE_DATE, __version__
 from . import logimport
 from .auth import COOKIE, SESSION_DAYS, is_local, trusted_host
 from .engine import Engine
+from .identity import APP_NAME, PORT
 from .system import IS_WINDOWS, data_dir
 
 WEB = os.path.join(os.path.dirname(__file__), "web")
@@ -162,7 +163,7 @@ async def own_page_only(request, handler):
     if not trusted_host(host):
         logging.warning("refused a request for %r (not this computer's address)", request.host)
         return web.Response(status=403, text="Procyon only answers at this computer's own address, "
-                                             "e.g. http://127.0.0.1:8073/ or the address shown in Settings.")
+                                             f"e.g. http://127.0.0.1:{PORT}/ or the address shown in Settings.")
     origin = request.headers.get("Origin")
     if origin and (request.path == "/ws" or request.method not in ("GET", "HEAD")):
         if origin.rstrip("/").lower() != f"{request.scheme}://{request.host}".lower():
@@ -219,23 +220,10 @@ class Listener:
                  " (network devices allowed with PIN)" if host != "127.0.0.1" else "")
 
 
-def migrate_old_data(new_dir: str):
-    """Procyon was called Skywave at first: bring its settings, logbooks and
-    remembered grids across (moved, not copied - nothing is deleted)."""
-    old_dir = os.path.join(os.path.dirname(new_dir), "skywave")
-    if os.path.exists(new_dir) or not os.path.isdir(old_dir):
-        return
-    os.rename(old_dir, new_dir)
-    for name in os.listdir(new_dir):
-        if name.startswith("skywave_"):
-            os.rename(os.path.join(new_dir, name), os.path.join(new_dir, "procyon_" + name[len("skywave_"):]))
-    print(f"  Moved your Skywave settings and logbook to {new_dir}")
-
-
 def procyon_running(url: str) -> bool:
     try:
         with urllib.request.urlopen(url, timeout=2) as r:
-            return b"<title>Procyon" in r.read(4096)
+            return f"<title>{APP_NAME}<".encode() in r.read(4096)
     except OSError:
         return False
 
@@ -254,10 +242,10 @@ def port_free(host, port) -> bool:
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Procyon - a friendly FT8 station")
+    ap = argparse.ArgumentParser(description=f"{APP_NAME} - a friendly FT8 station, based on Procyon")
     ap.add_argument("--version", action="version",
-                    version=f"Procyon {__version__} ({RELEASE_DATE}) - created by {AUTHORS}")
-    ap.add_argument("--port", type=int, default=8073)
+                    version=f"{APP_NAME}, based on Procyon {__version__} ({RELEASE_DATE}) - created by {AUTHORS}")
+    ap.add_argument("--port", type=int, default=PORT)
     ap.add_argument("--host", default=None,
                     help="address to listen on (default: this computer only, or the "
                          "whole network when remote access is on in Settings)")
@@ -284,7 +272,7 @@ def main():
         log.warning("can't write the log file %s: %s", log_path, e)
         where = "Start Procyon from a terminal (run: procyon) to see the details"
 
-    log.info("Procyon %s starting (data folder %s)", __version__, args.data)
+    log.info("%s %s starting (data folder %s)", APP_NAME, __version__, args.data)
     try:
         _run(args)
     except SystemExit:
@@ -304,24 +292,21 @@ def tell(text: str, problem=False):
     if IS_WINDOWS and sys.stdout is None:   # pythonw: nowhere to print
         try:
             import ctypes
-            ctypes.windll.user32.MessageBoxW(None, text, "Procyon", 0x30 if problem else 0x40)
+            ctypes.windll.user32.MessageBoxW(None, text, APP_NAME, 0x30 if problem else 0x40)
         except Exception:  # noqa: BLE001
             pass
         return
     notify = shutil.which("notify-send")
     if notify and not (sys.stdout and sys.stdout.isatty()):
         try:
-            subprocess.Popen([notify, "--app-name=Procyon", "--icon=procyon",
-                              *(["--urgency=critical"] if problem else []), "Procyon", text],
+            subprocess.Popen([notify, f"--app-name={APP_NAME}", "--icon=procyon",
+                              *(["--urgency=critical"] if problem else []), APP_NAME, text],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except OSError:
             pass
 
 
 def _run(args):
-    default_data = data_dir()
-    if os.path.abspath(args.data) == default_data and not IS_WINDOWS:
-        migrate_old_data(default_data)
     eng = Engine(args.data, force_demo=args.demo)
     eng.port = args.port
     first_host = args.host or ("0.0.0.0" if eng.s["remote_enabled"] else "127.0.0.1")
@@ -330,13 +315,13 @@ def _run(args):
         url = f"http://127.0.0.1:{args.port}/"
         if procyon_running(url):
             # Launched again from the menu: just bring up the copy that's running.
-            print(f"\n  Procyon is already running - opening {url}\n")
+            print(f"\n  {APP_NAME} is already running - opening {url}\n")
             if not args.no_browser:
                 webbrowser.open(url)
             sys.exit(0)
-        tell(f"Procyon can't start: port {args.port} is already in use by another program.\n"
-             f"If Procyon is already running, open http://127.0.0.1:{args.port}/ - otherwise "
-             f"close the other program, or start Procyon with --port {args.port + 1}.", problem=True)
+        tell(f"{APP_NAME} can't start: port {args.port} is already in use by another program.\n"
+             f"If {APP_NAME} is already running, open http://127.0.0.1:{args.port}/ - otherwise "
+             f"close the other program, or start {APP_NAME} with --port {args.port + 1}.", problem=True)
         sys.exit(1)
 
     async def on_shutdown(app):
@@ -388,7 +373,7 @@ def _run(args):
         eng.on_quit = quit_procyon
         await listener.apply(eng.s["remote_enabled"])
         url = f"http://127.0.0.1:{args.port}/"
-        print(f"\n  Procyon {__version__} is running at {url}")
+        print(f"\n  {APP_NAME} {__version__} is running at {url}")
         log.info("running at %s", url)
         if listener.host != "127.0.0.1":
             for u in eng.state()["remote"]["urls"]:

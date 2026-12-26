@@ -1,3 +1,14 @@
+# Procyon-inno
+
+> **This is a modified version of [Procyon](https://github.com/KR1TTR/procyon-ft8)**
+> by Justin Stapleton, KR1TTR, changed since December 2026 by Andy Lamb, KE4BFI. Same licence,
+> GPLv3. It has its own name, port (8173), settings, logbook and update check, so
+> it can be installed beside Procyon. Only let one of them control the radio at a
+> time. So far only the macOS packaging has been given the new identity: don't
+> publish the Linux or Windows packages from this version.
+>
+> Everything below is Procyon's own README, as of version 1.1.0.
+
 # Procyon
 
 <img src="procyon/web/icon.svg" alt="" width="96">

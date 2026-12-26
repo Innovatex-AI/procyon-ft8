@@ -13,7 +13,8 @@ import ipaddress
 import socket
 import time
 
-COOKIE = "procyon_session"
+from .identity import COOKIE
+
 SESSION_DAYS = 30
 PIN_RE = re.compile(r"^\d{4,8}$")
 FREE_TRIES = 5            # wrong PINs allowed before a lockout

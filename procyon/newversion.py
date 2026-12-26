@@ -1,4 +1,4 @@
-"""Is there a newer Procyon? Asks GitHub for the latest release, once a day.
+"""Is there a newer Procyon-inno? Asks GitHub for the latest release, once a day.
 
 Only the version number is asked for: no callsign, log or settings leave the
 computer. GitHub's "latest" release skips pre-releases, so testers' betas
@@ -10,14 +10,14 @@ import re
 
 import aiohttp
 
-from . import __version__
+from . import __version__, identity
+from .identity import APP_NAME, REPO
 
 log = logging.getLogger("procyon")
 
-RELEASES_URL = os.environ.get("PROCYON_RELEASES_URL",
-                              "https://api.github.com/repos/KR1TTR/procyon-ft8/releases/latest")
+RELEASES_URL = os.environ.get("PROCYON_RELEASES_URL", identity.RELEASES_URL)
 CHECK_EVERY_SEC = 24 * 3600
-USER_AGENT = f"Procyon/{__version__} (FT8; github.com/KR1TTR/procyon-ft8)"
+USER_AGENT = f"{APP_NAME}/{__version__} (FT8; github.com/{REPO})"
 
 
 def version_key(v: str) -> tuple:

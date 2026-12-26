@@ -9,6 +9,8 @@ import subprocess
 import sys
 import time
 
+from .identity import DATA_FOLDER
+
 IS_WINDOWS = sys.platform.startswith("win")
 IS_MAC = sys.platform == "darwin"
 EXE = ".exe" if IS_WINDOWS else ""
@@ -20,10 +22,10 @@ NO_WINDOW = {"creationflags": subprocess.CREATE_NO_WINDOW, "stdin": subprocess.D
 
 def data_dir() -> str:
     if IS_WINDOWS:
-        return os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "Procyon")
+        return os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), DATA_FOLDER)
     if IS_MAC:
-        return os.path.expanduser("~/Library/Application Support/Procyon")
-    return os.path.expanduser("~/.local/share/procyon")
+        return os.path.join(os.path.expanduser("~/Library/Application Support"), DATA_FOLDER)
+    return os.path.join(os.path.expanduser("~/.local/share"), DATA_FOLDER.lower())
 
 
 def wsjtx_dirs() -> list[str]:

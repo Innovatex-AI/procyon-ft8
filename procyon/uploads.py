@@ -18,6 +18,7 @@ import urllib.parse
 import aiohttp
 
 from . import __version__
+from .identity import APP_NAME, REPO
 from .system import IS_MAC, IS_WINDOWS, NO_WINDOW
 
 SERVICES = {
@@ -36,7 +37,7 @@ TRACKING = {f for _, sent, date in SERVICES.values() for f in (sent, date)} | {E
 TRACKING |= {"lotw_qsl_sent", "lotw_qslsdate"}   # still ours to strip while LoTW is off
 
 QRZ_URL = os.environ.get("PROCYON_QRZ_URL", "https://logbook.qrz.com/api")
-USER_AGENT = f"Procyon/{__version__} (FT8; github.com/KR1TTR/procyon-ft8)"
+USER_AGENT = f"{APP_NAME}/{__version__} (FT8; github.com/{REPO})"
 
 
 def is_sent(q: dict, service: str) -> bool:

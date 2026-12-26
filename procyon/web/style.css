@@ -33,6 +33,7 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--border2)
 /* "Procyon" as an SVG (branding/make_logo.py), so it looks the same on every computer */
 .wordmark { display: block; width: auto; }
 .brand img.wordmark { width: auto; height: 26px; }
+.inno-tag { font: 600 11px ui-monospace, monospace; color: var(--bg); background: var(--rx); padding: 2px 6px; border-radius: 4px; }
 
 .band-picker { position: relative; }
 .band-btn {

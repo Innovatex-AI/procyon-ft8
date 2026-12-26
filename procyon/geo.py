@@ -7,6 +7,7 @@ import re
 import shutil
 
 from . import __version__
+from .identity import APP_NAME
 from .system import cty_version, find_cty
 
 
@@ -174,7 +175,7 @@ class Logbook:
         return any(q.get("call", "").upper() == call and
                    (band is None or q.get("band", "").lower() == band) for q in self.qsos)
 
-    HEADER = (f"Procyon ADIF export\n<adif_ver:5>3.1.4 <programid:7>Procyon "
+    HEADER = (f"{APP_NAME} ADIF export\n<adif_ver:5>3.1.4 <programid:{len(APP_NAME)}>{APP_NAME} "
               f"<programversion:{len(__version__)}>{__version__} <eoh>\n")
 
     @staticmethod

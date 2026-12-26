@@ -491,7 +491,7 @@ function onState(m) {
   if (nv) {
     $("#newVersionNo").textContent = nv.version;
     $("#newVersionHow").textContent = `You have ${m.about.version}.`;
-    $("#newVersionNotes").href = nv.url || "https://procyon.kr1ttr.radio";
+    $("#newVersionNotes").href = nv.url || "https://github.com/Innovatex-AI/procyon-ft8/releases";
     $("#newVersionNotes").hidden = !nv.url;
   }
 
@@ -751,7 +751,7 @@ function renderCallers() {
   // Only redraw when something changed, so a click never lands on a replaced button.
   if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
   document.title = callers.size
-    ? `${[...callers.keys()][0]} calling${callers.size > 1 ? ` (+${callers.size - 1})` : ""} – Procyon` : "Procyon";
+    ? `${[...callers.keys()][0]} calling${callers.size > 1 ? ` (+${callers.size - 1})` : ""} – Procyon-inno` : "Procyon-inno";
 }
 
 $("#callers").addEventListener("click", (e) => {

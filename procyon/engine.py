@@ -23,6 +23,7 @@ from .auth import PIN_RE, Auth, lan_addresses
 from .demo import DemoBand
 from .geo import (BANDS, DEMO_MARK, DEMO_MARKS, Cty, Logbook, band_of, distance_bearing, grid_to_latlon,
                   strip_demo_mark, utc_now)
+from .identity import APP_NAME, PORT
 from .qso import Qso
 from . import countryfiles, logimport, newversion, pota, uploads, wsjtx_install
 from .radio_detect import blocked_ports, detect_radios, test_rig
@@ -128,7 +129,7 @@ class Engine:
         if self.s["mode"] not in MODES:
             self.s["mode"] = "FT8"
         self.auth = Auth(data_dir)
-        self.port = 8073
+        self.port = PORT
         self.on_remote_change = None   # set by the server: start/stop listening on the network
         self.on_quit = None            # set by the server: stop Procyon (the Quit button)
         self.udp = WsjtxUdp(on_reply=self._udp_reply, on_halt=self._udp_halt)
@@ -1372,7 +1373,7 @@ class Engine:
         if self.s["pota_active"]:
             self._pota_save()
         if not self.s["demo"]:   # never put simulated QSOs into companion apps' logs
-            adif = (f"<adif_ver:5>3.1.4 <programid:7>Procyon <programversion:{len(__version__)}>"
+            adif = (f"<adif_ver:5>3.1.4 <programid:{len(APP_NAME)}>{APP_NAME} <programversion:{len(__version__)}>"
                     f"{__version__} <EOH>\n" + Logbook._record(rec))
             self.udp.qso_logged(rec, start, now, adif)
         self.toast(f"Logged QSO with {rec['call']}", "good")

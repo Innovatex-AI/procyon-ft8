@@ -4,7 +4,8 @@
 // it), and opens the web interface in the default browser.
 import Cocoa
 
-let port = 8073
+let appName = "Procyon-inno"
+let port = 8173   // the same as PORT in procyon/identity.py
 let url = URL(string: "http://127.0.0.1:\(port)/")!
 
 final class Delegate: NSObject, NSApplicationDelegate {
@@ -14,7 +15,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
     var restarting = false
     var demoItem: NSMenuItem!
     let logURL = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Library/Logs/Procyon/procyon.log")
+        .appendingPathComponent("Library/Logs/Procyon-inno/procyon.log")
 
     func applicationDidFinishLaunching(_ note: Notification) {
         buildMenu()
@@ -27,24 +28,24 @@ final class Delegate: NSObject, NSApplicationDelegate {
         let main = NSMenu()
         let appItem = NSMenuItem(); main.addItem(appItem)
         let app = NSMenu(); appItem.submenu = app
-        app.addItem(withTitle: "About Procyon", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        app.addItem(withTitle: "About \(appName)", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         app.addItem(.separator())
-        let open = app.addItem(withTitle: "Open Procyon in Browser", action: #selector(openBrowser), keyEquivalent: "o")
+        let open = app.addItem(withTitle: "Open \(appName) in Browser", action: #selector(openBrowser), keyEquivalent: "o")
         open.target = self
         demoItem = app.addItem(withTitle: "Demo Mode (simulated band)", action: #selector(toggleDemo), keyEquivalent: "")
         demoItem.target = self
         let logs = app.addItem(withTitle: "Show Log", action: #selector(showLog), keyEquivalent: "")
         logs.target = self
         app.addItem(.separator())
-        app.addItem(withTitle: "Hide Procyon", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        app.addItem(withTitle: "Hide \(appName)", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         app.addItem(.separator())
-        app.addItem(withTitle: "Quit Procyon", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        app.addItem(withTitle: "Quit \(appName)", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         NSApp.mainMenu = main
     }
 
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
         let m = NSMenu()
-        m.addItem(withTitle: "Open Procyon in Browser", action: #selector(openBrowser), keyEquivalent: "").target = self
+        m.addItem(withTitle: "Open \(appName) in Browser", action: #selector(openBrowser), keyEquivalent: "").target = self
         return m
     }
 
@@ -91,7 +92,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
             DispatchQueue.main.async { self?.serverExited(proc) }
         }
         do { try p.run() } catch {
-            fail("Procyon could not start its engine.\n\n\(error.localizedDescription)")
+            fail("\(appName) could not start its engine.\n\n\(error.localizedDescription)")
             return
         }
         server = p
@@ -123,12 +124,12 @@ final class Delegate: NSObject, NSApplicationDelegate {
         if proc.terminationStatus == 0 { NSApp.terminate(nil); return }   // e.g. another copy was already running
         let tail = (try? String(contentsOf: logURL, encoding: .utf8))?
             .split(separator: "\n").suffix(8).joined(separator: "\n") ?? ""
-        fail("Procyon stopped unexpectedly.\n\n\(tail)")
+        fail("\(appName) stopped unexpectedly.\n\n\(tail)")
     }
 
     func fail(_ text: String) {
         let a = NSAlert()
-        a.messageText = "Procyon"
+        a.messageText = appName
         a.informativeText = text
         a.addButton(withTitle: "Quit")
         a.addButton(withTitle: "Show Log")

@@ -19,6 +19,7 @@ import subprocess
 import tempfile
 import urllib.request
 
+from .identity import APP_NAME
 from .system import IS_MAC, find_tool, spotlight
 
 log = logging.getLogger("procyon.wsjtx_install")
@@ -71,7 +72,7 @@ def _remote(arch: str) -> tuple[str, str]:
     want_arm = arch == "arm64"
     best = None
     try:
-        req = urllib.request.Request(RSS, headers={"User-Agent": "Procyon-FT8"})
+        req = urllib.request.Request(RSS, headers={"User-Agent": APP_NAME})
         text = urllib.request.urlopen(req, timeout=15, context=_ctx()).read().decode("utf-8", "replace")
         for path in set(re.findall(r"/(wsjtx-(\d+(?:\.\d+)*)/wsjtx-[\d.]+-(ARM-)?Darwin\.dmg)", text)):
             ver = tuple(int(x) for x in path[1].split("."))
@@ -84,7 +85,7 @@ def _remote(arch: str) -> tuple[str, str]:
 
 
 def _download(url: str, dest: str, progress):
-    req = urllib.request.Request(url, headers={"User-Agent": "Procyon-FT8"})
+    req = urllib.request.Request(url, headers={"User-Agent": APP_NAME})
     with urllib.request.urlopen(req, timeout=30, context=_ctx()) as r, open(dest, "wb") as f:
         total = int(r.headers.get("Content-Length") or 0)
         got = 0

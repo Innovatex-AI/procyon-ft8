@@ -22,12 +22,13 @@ import aiohttp
 
 from . import __version__
 from .geo import Cty
+from .identity import APP_NAME, REPO
 from .system import cty_version
 
 log = logging.getLogger("procyon")
 
 HOME_URL = os.environ.get("PROCYON_CTY_URL", "https://www.country-files.com/")
-USER_AGENT = f"Procyon/{__version__} (amateur radio; github.com/KR1TTR/procyon-ft8)"
+USER_AGENT = f"{APP_NAME}/{__version__} (amateur radio; github.com/{REPO})"
 ZIP_RE = re.compile(r'href="(https?://[^"]+/bigcty/download/\d{4}/bigcty-(\d{8})\.zip)"')
 MAX_ZIP = 10 * 1024 * 1024
 FILE = "cty.dat"

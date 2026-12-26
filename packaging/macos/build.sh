@@ -23,7 +23,9 @@ PY_FULL=3.13.9
 PY_MINOR=3.13
 PKG_URL="https://www.python.org/ftp/python/$PY_FULL/python-$PY_FULL-macos11.pkg"
 SIGN_ID="${SIGN_ID:--}"          # "-" = ad-hoc (runs on this Mac; other Macs show a Gatekeeper warning)
-APP="$BUILD/Procyon.app"
+NAME="Procyon-inno"
+BUNDLE_ID="io.github.innovatex-ai.procyon-inno"
+APP="$BUILD/$NAME.app"
 FW="$APP/Contents/Frameworks/Python.framework"
 PYV="$FW/Versions/$PY_MINOR"
 PYLIB="$PYV/lib/python$PY_MINOR"
@@ -117,7 +119,7 @@ mkdir -p "$BUILD/swift"
 for arch in arm64 x86_64; do
     swiftc -O -target "$arch-apple-macos11" "$HERE/launcher.swift" -o "$BUILD/swift/launcher-$arch"
 done
-lipo -create "$BUILD/swift/launcher-arm64" "$BUILD/swift/launcher-x86_64" -output "$APP/Contents/MacOS/Procyon"
+lipo -create "$BUILD/swift/launcher-arm64" "$BUILD/swift/launcher-x86_64" -output "$APP/Contents/MacOS/$NAME"
 
 say "Icon"
 swiftc -O "$HERE/make_icon.swift" -o "$BUILD/swift/make_icon"
@@ -128,10 +130,10 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>Procyon</string>
-  <key>CFBundleDisplayName</key><string>Procyon</string>
-  <key>CFBundleIdentifier</key><string>org.procyon.ft8</string>
-  <key>CFBundleExecutable</key><string>Procyon</string>
+  <key>CFBundleName</key><string>$NAME</string>
+  <key>CFBundleDisplayName</key><string>$NAME</string>
+  <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
+  <key>CFBundleExecutable</key><string>$NAME</string>
   <key>CFBundleIconFile</key><string>Procyon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
@@ -140,9 +142,9 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSMicrophoneUsageDescription</key>
-  <string>Procyon listens to your radio's sound card input to decode FT8 signals.</string>
+  <string>$NAME listens to your radio's sound card input to decode FT8 signals.</string>
   <key>NSHumanReadableCopyright</key>
-  <string>Procyon is free software under the GNU GPL v3. Created by Justin Stapleton, KR1TTR.</string>
+  <string>$NAME is free software under the GNU GPL v3. A modified version of Procyon, created by Justin Stapleton, KR1TTR.</string>
 </dict></plist>
 PLIST
 cp "$ROOT/LICENSE" "$APP/Contents/Resources/LICENSE.txt"
@@ -185,24 +187,24 @@ done
 codesign --verify --deep --strict "$APP" || { echo "signature broken after self-test"; exit 1; }
 
 if [ "$WHAT" = app ]; then
-    rmrf "$DIST/Procyon.app"; cp -a "$APP" "$DIST/"
-    say "Built $DIST/Procyon.app"; exit 0
+    rmrf "$DIST/$NAME.app"; cp -a "$APP" "$DIST/"
+    say "Built $DIST/$NAME.app"; exit 0
 fi
 
 # ---------------------------------------------------------------- DMG
 say "Disk image"
-DMG="$DIST/Procyon-$VERSION-macos.dmg"
+DMG="$DIST/$NAME-$VERSION-macos.dmg"
 STAGE="$BUILD/dmg"; mkdir -p "$STAGE"
 cp -a "$APP" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
 cp "$HERE/Read Me First.txt" "$STAGE/"
 rm -f "$DMG"
-hdiutil create -quiet -volname "Procyon $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO -imagekey zlib-level=9 "$DMG"
+hdiutil create -quiet -volname "$NAME $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO -imagekey zlib-level=9 "$DMG"
 if [ "$SIGN_ID" != - ]; then codesign --force --sign "$SIGN_ID" --timestamp "$DMG"; fi
 
 # ---------------------------------------------------------------- PKG
 say "Installer package"
-PKG="$DIST/Procyon-$VERSION-macos.pkg"
+PKG="$DIST/$NAME-$VERSION-macos.pkg"
 pkgbuild --quiet --component "$APP" --install-location /Applications "$BUILD/component.pkg"
 productbuild --quiet --package "$BUILD/component.pkg" "$PKG"
 
@@ -214,6 +216,6 @@ Unsigned builds: on another Mac, macOS blocks the first launch. Open System Sett
 Privacy & Security, scroll down and click 'Open Anyway' (see 'Read Me First.txt' in the disk image).
 To remove that step, sign with an Apple Developer ID and notarize:
   SIGN_ID='Developer ID Application: ...' packaging/macos/build.sh
-  xcrun notarytool submit dist/Procyon-$VERSION-macos.dmg --keychain-profile <profile> --wait
-  xcrun stapler staple dist/Procyon-$VERSION-macos.dmg
+  xcrun notarytool submit dist/$NAME-$VERSION-macos.dmg --keychain-profile <profile> --wait
+  xcrun stapler staple dist/$NAME-$VERSION-macos.dmg
 EOF
